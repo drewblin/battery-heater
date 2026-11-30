@@ -20,6 +20,7 @@ uint32_t cycleStartMs = 0;
 bool readRegLogged(uint16_t reg, uint16_t &raw) {
     uint8_t result = node.readHoldingRegisters(reg, 1);
     bool ok = (result == node.ku8MBSuccess);
+
     if (ok) {
         raw = node.getResponseBuffer(0);
     }
@@ -28,6 +29,7 @@ bool readRegLogged(uint16_t reg, uint16_t &raw) {
     Serial.print(reg);
     Serial.print(F(" result=0x"));
     Serial.print(result, HEX);
+
     if (ok) {
         if (reg == cfg::REG_PACK_COUNT) {
             Serial.print(F(" N="));
@@ -45,7 +47,9 @@ bool readRegLogged(uint16_t reg, uint16_t &raw) {
             }
         }
     }
+
     Serial.println();
+
     return ok;
 }
 
@@ -53,10 +57,13 @@ float readDhtLogged() {
     float t = dht.readTemperature(false, true);
     Serial.print(F("dht t="));
     Serial.print(t, 1);
+
     if (!dhtPlausible(t)) {
         Serial.print(F(" IMPLAUSIBLE"));
     }
+
     Serial.println();
+
     return t;
 }
 
@@ -76,6 +83,7 @@ void runCycle() {
     ledMode = ledModeFor(r.source);
 
     Serial.print(F("decision source="));
+
     switch (r.source) {
         case TempSource::Packs:
             Serial.print(F("packs"));
@@ -90,12 +98,15 @@ void runCycle() {
             Serial.print(F("none"));
             break;
     }
+
     Serial.print(F(" t="));
+
     if (r.source == TempSource::None) {
         Serial.print(F("FAULT"));
     } else {
         Serial.print(r.tempC, 1);
     }
+
     Serial.print(F(" heater="));
     Serial.println(heaterOn ? F("ON") : F("OFF"));
 }
@@ -121,6 +132,7 @@ void loop() {
     if (intervalElapsed(millis(), cycleStartMs, cfg::READ_INTERVAL_MS)) {
         runCycle();
     }
+
     digitalWrite(cfg::LED_PIN,
                  ledShouldBeOn(ledMode, millis()) ? HIGH : LOW);
 }

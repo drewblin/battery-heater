@@ -64,6 +64,7 @@ CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait) {
     }
 
     wait(cfg::MODBUS_INTER_REQUEST_PAUSE_MS);
+
     uint16_t raw;
     if (readRegisterWithRetries(readReg, wait, cfg::REG_BATTERY_TEMP, true, raw)) {
         return {TempSource::Total, inverterTempRawToC(raw)};
