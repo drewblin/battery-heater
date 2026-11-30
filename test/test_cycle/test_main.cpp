@@ -5,7 +5,10 @@
 
 namespace {
 
-struct Reply { bool ok; uint16_t raw; };
+struct Reply {
+    bool ok;
+    uint16_t raw;
+};
 
 constexpr int MAX_REGS = 8;
 constexpr int MAX_REPLIES = 4;
@@ -32,49 +35,74 @@ int waitsSize;
 
 void addReply(uint16_t reg, bool ok, uint16_t raw, int times = 1) {
     RegQueue *q = nullptr;
-    for (int i = 0; i < tableSize; i++)
-        if (table[i].reg == reg) q = &table[i];
+    for (int i = 0; i < tableSize; i++) {
+        if (table[i].reg == reg) {
+            q = &table[i];
+        }
+    }
+
     if (!q) {
         q = &table[tableSize++];
         q->reg = reg;
         q->count = 0;
         q->next = 0;
     }
-    for (int i = 0; i < times; i++) q->replies[q->count++] = {ok, raw};
+
+    for (int i = 0; i < times; i++) {
+        q->replies[q->count++] = {ok, raw};
+    }
 }
 
-void addDht(float v) { dhtQueue[dhtQueueSize++] = v; }
+void addDht(float v) {
+    dhtQueue[dhtQueueSize++] = v;
+}
 
 bool fakeRead(uint16_t reg, uint16_t &raw) {
     regLog[regLogSize++] = reg;
+
     for (int i = 0; i < tableSize; i++) {
         if (table[i].reg == reg && table[i].next < table[i].count) {
             Reply r = table[i].replies[table[i].next++];
-            if (r.ok) raw = r.raw;
+            if (r.ok) {
+                raw = r.raw;
+            }
+
             return r.ok;
         }
     }
+
     return false;
 }
 
 float fakeDht() {
     int i = dhtCalls++;
+
     return i < dhtQueueSize ? dhtQueue[i] : NAN;
 }
 
-void fakeWait(uint32_t ms) { waits[waitsSize++] = ms; }
+void fakeWait(uint32_t ms) {
+    waits[waitsSize++] = ms;
+}
 
 int readsOf(uint16_t reg) {
     int n = 0;
-    for (int i = 0; i < regLogSize; i++)
-        if (regLog[i] == reg) n++;
+
+    for (int i = 0; i < regLogSize; i++) {
+        if (regLog[i] == reg) {
+            n++;
+        }
+    }
+
     return n;
 }
 
 void assertWaits(std::initializer_list<uint32_t> expected) {
     TEST_ASSERT_EQUAL_INT((int)expected.size(), waitsSize);
     int i = 0;
-    for (uint32_t e : expected) TEST_ASSERT_EQUAL_UINT32(e, waits[i++]);
+
+    for (uint32_t e : expected) {
+        TEST_ASSERT_EQUAL_UINT32(e, waits[i++]);
+    }
 }
 
 }  // namespace
@@ -86,7 +114,9 @@ void setUp() {
     dhtCalls = 0;
     waitsSize = 0;
 }
-void tearDown() {}
+
+void tearDown() {
+}
 
 void test_packs_min() {
     addReply(10002, true, 3);
@@ -212,8 +242,14 @@ static void checkGarbageCount(uint16_t n) {
     TEST_ASSERT_EQUAL_INT(0, readsOf(10044));
     TEST_ASSERT_EQUAL_INT(2, regLogSize);  // лише N і 586
 }
-void test_count_garbage_65535() { checkGarbageCount(65535); }
-void test_count_garbage_21() { checkGarbageCount(21); }
+
+void test_count_garbage_65535() {
+    checkGarbageCount(65535);
+}
+
+void test_count_garbage_21() {
+    checkGarbageCount(21);
+}
 
 void test_total_bad_to_dht() {
     addReply(586, true, 0, 3);

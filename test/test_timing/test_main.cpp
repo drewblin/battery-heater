@@ -1,8 +1,11 @@
 #include <unity.h>
 #include "Timing.h"
 
-void setUp() {}
-void tearDown() {}
+void setUp() {
+}
+
+void tearDown() {
+}
 
 void test_interval() {
     TEST_ASSERT_FALSE(intervalElapsed(599999, 0, 600000));
@@ -17,15 +20,15 @@ void test_interval_overflow() {
 void test_led_mode() {
     TEST_ASSERT_EQUAL((int)LedMode::Off, (int)ledModeFor(TempSource::Packs));
     TEST_ASSERT_EQUAL((int)LedMode::Off, (int)ledModeFor(TempSource::Total));
-    TEST_ASSERT_EQUAL((int)LedMode::Steady, (int)ledModeFor(TempSource::Dht));
+    TEST_ASSERT_EQUAL((int)LedMode::On, (int)ledModeFor(TempSource::Dht));
     TEST_ASSERT_EQUAL((int)LedMode::Blink, (int)ledModeFor(TempSource::None));
 }
 
 void test_led_level() {
     TEST_ASSERT_FALSE(ledShouldBeOn(LedMode::Off, 0));
     TEST_ASSERT_FALSE(ledShouldBeOn(LedMode::Off, 1200));
-    TEST_ASSERT_TRUE(ledShouldBeOn(LedMode::Steady, 0));
-    TEST_ASSERT_TRUE(ledShouldBeOn(LedMode::Steady, 700));
+    TEST_ASSERT_TRUE(ledShouldBeOn(LedMode::On, 0));
+    TEST_ASSERT_TRUE(ledShouldBeOn(LedMode::On, 700));
     TEST_ASSERT_TRUE(ledShouldBeOn(LedMode::Blink, 0));
     TEST_ASSERT_TRUE(ledShouldBeOn(LedMode::Blink, 499));
     TEST_ASSERT_FALSE(ledShouldBeOn(LedMode::Blink, 500));

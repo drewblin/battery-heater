@@ -17,7 +17,7 @@
 ## Глобальні обмеження
 
 - Плата: env `pro16MHzatmega328`. Логіка в `lib/HeaterLogic/` і `include/Config.h` не включає `Arduino.h`, лише `<stdint.h>` і `<math.h>`.
-- Піни: DHT11 — D2, реле — D4, світлодіод — D13, Modbus RX — D8, TX — D9 (SoftwareSerial).
+- Піни: DHT11 — D2, реле — D7, світлодіод — D13, Modbus RX — D8, TX — D9 (SoftwareSerial).
 - Реле вмикається рівнем HIGH, вимикається рівнем LOW. На старті рівень LOW записується в пін до `pinMode(OUTPUT)`.
 - Гістерезис: t ≤ +5 °C → увімкнено, t ≥ +8 °C → вимкнено, між порогами стан не змінюється.
 - Modbus: RTU 9600 8N1, slave 1, тільки функція 0x03, нічого не записується.
@@ -41,7 +41,7 @@
 
 ## Фокус рев'ю
 
-1. **Мінусова температура на AVR.** raw = 950 має дати −5 °C, а не 6548,6. Тести на ПК цього не ловлять. Ловить `static_assert` із задачі 2 під час збірки під AVR (задача 5), а ще самоперевірка в лозі при старті.
+1. **Мінусова температура на AVR.** raw = 950 має дати −5 °C, а не 6548,6. Тести на ПК цього не ловлять. Ловить `static_assert` із задачі 2 під час збірки під AVR (задача 5).
 2. **Сміття замість N** (65535 або 21). Ланцюжок не повинен опитувати тисячі регістрів, має одразу йти на 586. Тест у задачі 3.
 3. **Один акумулятор віддає raw = 0** (−100 °C). Його треба виключити і взяти мінімум з решти, без переходу на 586 чи DHT11. Тест у задачі 3.
 4. **Переповнення `millis()`** через ~49,7 доби. Цикли мають іти й далі кожні 10 хв. Тест у задачі 4.
@@ -58,15 +58,15 @@
 
 **Інтерфейси:**
 - Створює: у `include/Config.h` — `namespace cfg`, `constexpr`:
-  - піни (`uint8_t`): `DHT_PIN = 2`, `RELAY_PIN = 4`, `LED_PIN = 13` (коментар: `LED_BUILTIN`), `MODBUS_RX_PIN = 8`, `MODBUS_TX_PIN = 9`;
+  - піни (`uint8_t`): `DHT_PIN = 2`, `RELAY_PIN = 7`, `LED_PIN = 13` (коментар: `LED_BUILTIN`), `MODBUS_RX_PIN = 8`, `MODBUS_TX_PIN = 9`;
   - рівні реле (`uint8_t`): `RELAY_ON_LEVEL = 1`, `RELAY_OFF_LEVEL = 0`;
   - пороги (`float`): `HEAT_ON_AT_OR_BELOW_C = 5.0f`, `HEAT_OFF_AT_OR_ABOVE_C = 8.0f`, `DHT_MAX_PLAUSIBLE_C = 50.0f`;
-  - межі raw (`uint16_t`): `INV_RAW_MIN = 600`, `INV_RAW_MAX = 1800`;
+  - межі raw (`uint16_t`): `INV_TEMP_RAW_MIN = 600`, `INV_TEMP_RAW_MAX = 1800`;
   - Modbus: `uint32_t MODBUS_BAUD = 9600UL`, `uint8_t MODBUS_SLAVE_ID = 1`;
   - регістри (`uint16_t`): `REG_PACK_COUNT = 10002`, `REG_PACK_MIN_CELL_BASE = 10044`, `PACK_REG_STRIDE = 38`, `REG_BATTERY_TEMP = 586`;
   - `uint8_t MAX_PACKS = 20`, `uint8_t READ_ATTEMPTS = 3`;
   - паузи й інтервали (`uint32_t`): `MODBUS_RETRY_PAUSE_MS = 1000UL`, `MODBUS_INTER_REQUEST_PAUSE_MS = 100UL`, `DHT_RETRY_PAUSE_MS = 2000UL`, `READ_INTERVAL_MS = 600000UL`, `BLINK_HALF_PERIOD_MS = 500UL`, `SERIAL_BAUD = 9600UL`.
-- Створює: `bool decideHeater(bool currentlyOn, bool readingValid, float tempC)`.
+- Створює: `bool decideHeaterOn(bool currentlyOn, bool readingValid, float tempC)`.
   - `!readingValid` → `false`;
   - `≤ 5` → `true`;
   - `≥ 8` → `false`;
@@ -100,19 +100,19 @@ test_framework = unity
 Порожні `setUp`/`tearDown`; `main()` з `UNITY_BEGIN`, `RUN_TEST` і `UNITY_END`.
 
 ```cpp
-test_on_at_5:            TEST_ASSERT_TRUE (decideHeater(false, true, 5.0f));
-test_on_below_5:         TEST_ASSERT_TRUE (decideHeater(false, true, 4.9f));
-test_off_at_8:           TEST_ASSERT_FALSE(decideHeater(true,  true, 8.0f));
-test_off_above_8:        TEST_ASSERT_FALSE(decideHeater(true,  true, 30.0f));
-test_band_keeps_state:   TEST_ASSERT_TRUE (decideHeater(true,  true, 5.1f));
-                         TEST_ASSERT_TRUE (decideHeater(true,  true, 7.9f));
-                         TEST_ASSERT_FALSE(decideHeater(false, true, 5.1f));
-                         TEST_ASSERT_FALSE(decideHeater(false, true, 7.9f));
-test_negative_turns_on:  TEST_ASSERT_TRUE (decideHeater(false, true, -15.0f));
-                         TEST_ASSERT_TRUE (decideHeater(false, true, 0.0f));
-test_invalid_turns_off:  TEST_ASSERT_FALSE(decideHeater(true,  false, 0.0f));
-                         TEST_ASSERT_FALSE(decideHeater(false, false, -10.0f));
-test_recovery_in_band_stays_off: TEST_ASSERT_FALSE(decideHeater(false, true, 6.5f));
+test_on_at_5:            TEST_ASSERT_TRUE (decideHeaterOn(false, true, 5.0f));
+test_on_below_5:         TEST_ASSERT_TRUE (decideHeaterOn(false, true, 4.9f));
+test_off_at_8:           TEST_ASSERT_FALSE(decideHeaterOn(true,  true, 8.0f));
+test_off_above_8:        TEST_ASSERT_FALSE(decideHeaterOn(true,  true, 30.0f));
+test_band_keeps_state:   TEST_ASSERT_TRUE (decideHeaterOn(true,  true, 5.1f));
+                         TEST_ASSERT_TRUE (decideHeaterOn(true,  true, 7.9f));
+                         TEST_ASSERT_FALSE(decideHeaterOn(false, true, 5.1f));
+                         TEST_ASSERT_FALSE(decideHeaterOn(false, true, 7.9f));
+test_negative_turns_on:  TEST_ASSERT_TRUE (decideHeaterOn(false, true, -15.0f));
+                         TEST_ASSERT_TRUE (decideHeaterOn(false, true, 0.0f));
+test_invalid_turns_off:  TEST_ASSERT_FALSE(decideHeaterOn(true,  false, 0.0f));
+                         TEST_ASSERT_FALSE(decideHeaterOn(false, false, -10.0f));
+test_recovery_in_band_stays_off: TEST_ASSERT_FALSE(decideHeaterOn(false, true, 6.5f));
 test_dht_plausible:      TEST_ASSERT_FALSE(dhtPlausible(NAN));
                          TEST_ASSERT_FALSE(dhtPlausible(50.1f));
                          TEST_ASSERT_TRUE (dhtPlausible(50.0f));
@@ -136,8 +136,8 @@ test_dht_plausible:      TEST_ASSERT_FALSE(dhtPlausible(NAN));
 - Створює:
   ```cpp
   // constexpr у заголовку — щоб static_assert перевірив саме AVR-арифметику
-  constexpr float inverterRawToC(uint16_t raw) { return ((int32_t)raw - 1000) / 10.0f; }
-  bool     inverterRawPlausible(uint16_t raw);  // INV_RAW_MIN ≤ raw ≤ INV_RAW_MAX
+  constexpr float inverterTempRawToC(uint16_t raw) { return ((int32_t)raw - 1000) / 10.0f; }
+  bool     inverterTempRawPlausible(uint16_t raw);  // INV_TEMP_RAW_MIN ≤ raw ≤ INV_TEMP_RAW_MAX
   bool     packCountValid(uint16_t n);          // 1 ≤ n ≤ MAX_PACKS
   uint16_t packMinCellRegister(uint8_t n);      // n від 1: BASE + STRIDE·(n−1)
   ```
@@ -145,17 +145,17 @@ test_dht_plausible:      TEST_ASSERT_FALSE(dhtPlausible(NAN));
 - [ ] **Крок 1: Написати тест, який поки має падати**
 
 ```cpp
-test_raw_to_c:     TEST_ASSERT_EQUAL_FLOAT(0.0f,  inverterRawToC(1000));
-                   TEST_ASSERT_EQUAL_FLOAT(5.0f,  inverterRawToC(1050));
-                   TEST_ASSERT_EQUAL_FLOAT(-5.0f, inverterRawToC(950));
-                   TEST_ASSERT_EQUAL_FLOAT(5.3f,  inverterRawToC(1053));  // без цілочисельного ділення
-                   TEST_ASSERT_EQUAL_FLOAT(-40.0f, inverterRawToC(600));
-test_plausible:    TEST_ASSERT_TRUE (inverterRawPlausible(600));
-                   TEST_ASSERT_TRUE (inverterRawPlausible(1800));
-                   TEST_ASSERT_FALSE(inverterRawPlausible(599));
-                   TEST_ASSERT_FALSE(inverterRawPlausible(1801));
-                   TEST_ASSERT_FALSE(inverterRawPlausible(0));
-                   TEST_ASSERT_FALSE(inverterRawPlausible(65535));
+test_raw_to_c:     TEST_ASSERT_EQUAL_FLOAT(0.0f,  inverterTempRawToC(1000));
+                   TEST_ASSERT_EQUAL_FLOAT(5.0f,  inverterTempRawToC(1050));
+                   TEST_ASSERT_EQUAL_FLOAT(-5.0f, inverterTempRawToC(950));
+                   TEST_ASSERT_EQUAL_FLOAT(5.3f,  inverterTempRawToC(1053));  // без цілочисельного ділення
+                   TEST_ASSERT_EQUAL_FLOAT(-40.0f, inverterTempRawToC(600));
+test_plausible:    TEST_ASSERT_TRUE (inverterTempRawPlausible(600));
+                   TEST_ASSERT_TRUE (inverterTempRawPlausible(1800));
+                   TEST_ASSERT_FALSE(inverterTempRawPlausible(599));
+                   TEST_ASSERT_FALSE(inverterTempRawPlausible(1801));
+                   TEST_ASSERT_FALSE(inverterTempRawPlausible(0));
+                   TEST_ASSERT_FALSE(inverterTempRawPlausible(65535));
 test_pack_count:   TEST_ASSERT_TRUE (packCountValid(1)); TEST_ASSERT_TRUE(packCountValid(3)); TEST_ASSERT_TRUE(packCountValid(20));
                    TEST_ASSERT_FALSE(packCountValid(0)); TEST_ASSERT_FALSE(packCountValid(21)); TEST_ASSERT_FALSE(packCountValid(65535));
 test_pack_reg:     TEST_ASSERT_EQUAL_UINT16(10044, packMinCellRegister(1));
@@ -165,7 +165,7 @@ test_pack_reg:     TEST_ASSERT_EQUAL_UINT16(10044, packMinCellRegister(1));
 ```
 
 - [ ] **Крок 2: Запустити тест і переконатися, що він падає.** Команда `pio test -e native -f test_inverter`, очікувано помилка компіляції.
-- [ ] **Крок 3: Реалізувати функції.** У `inverterRawToC` приведення `(int32_t)` обов'язкове, поруч з ним коментар про 16-бітний `int` на AVR. У `InverterLogic.cpp` додати `static_assert(inverterRawToC(950) == -5.0f, "raw->C must be signed (16-bit int on AVR)");`. Тест на ПК цієї помилки не впіймає, а збірка під AVR у задачі 5 впіймає (фокус рев'ю №1).
+- [ ] **Крок 3: Реалізувати функції.** У `inverterTempRawToC` приведення `(int32_t)` обов'язкове, поруч з ним коментар про 16-бітний `int` на AVR. У `InverterLogic.cpp` додати `static_assert(inverterTempRawToC(950) == -5.0f, "raw->C must be signed (16-bit int on AVR)");`. Тест на ПК цієї помилки не впіймає, а збірка під AVR у задачі 5 впіймає (фокус рев'ю №1).
 - [ ] **Крок 4: Запустити всі тести.** Команда `pio test -e native`, очікувано PASSED.
 - [ ] **Крок 5: Комміт:** `git add lib/HeaterLogic test/test_inverter`, повідомлення «Add inverter value conversion and pack register helpers».
 
@@ -178,7 +178,7 @@ test_pack_reg:     TEST_ASSERT_EQUAL_UINT16(10044, packMinCellRegister(1));
 - Тест: `test/test_cycle/test_main.cpp`
 
 **Інтерфейси:**
-- Використовує: `inverterRawPlausible`, `inverterRawToC`, `packCountValid`, `packMinCellRegister`, `dhtPlausible`, константи `cfg`.
+- Використовує: `inverterTempRawPlausible`, `inverterTempRawToC`, `packCountValid`, `packMinCellRegister`, `dhtPlausible`, константи `cfg`.
 - Створює:
   ```cpp
   typedef bool  (*ReadRegFn)(uint16_t reg, uint16_t &raw); // true = ku8MBSuccess
@@ -189,7 +189,7 @@ test_pack_reg:     TEST_ASSERT_EQUAL_UINT16(10044, packMinCellRegister(1));
   struct CycleResult { TempSource source; float tempC; };  // tempC = NAN при None
 
   // До READ_ATTEMPTS спроб, між невдалими — wait(MODBUS_RETRY_PAUSE_MS).
-  // Успіх: read() == true і (!requireTempPlausible || inverterRawPlausible(raw)).
+  // Успіх: read() == true і (!requireTempPlausible || inverterTempRawPlausible(raw)).
   bool readRegisterWithRetries(ReadRegFn read, WaitFn wait, uint16_t reg,
                                bool requireTempPlausible, uint16_t &raw);
   // До READ_ATTEMPTS спроб, між невдалими — wait(DHT_RETRY_PAUSE_MS); успіх — dhtPlausible.
@@ -254,10 +254,10 @@ test_all_fail:           нічого не відповідає; dht {NAN,NAN,NA
 - Використовує: `TempSource` із задачі 3.
 - Створює:
   ```cpp
-  enum class LedMode : uint8_t { Off, Steady, Blink };
+  enum class LedMode : uint8_t { Off, On, Blink };
   bool    intervalElapsed(uint32_t nowMs, uint32_t startMs, uint32_t intervalMs); // (uint32_t)(now-start) >= interval
-  LedMode ledModeFor(TempSource s);       // Packs/Total → Off, Dht → Steady, None → Blink
-  bool    ledShouldBeOn(LedMode m, uint32_t nowMs); // Off→false, Steady→true, Blink→(now/BLINK_HALF_PERIOD_MS)%2==0
+  LedMode ledModeFor(TempSource s);       // Packs/Total → Off, Dht → On, None → Blink
+  bool    ledShouldBeOn(LedMode m, uint32_t nowMs); // Off→false, On→true, Blink→(now/BLINK_HALF_PERIOD_MS)%2==0
   ```
   Коментар у коді: коли переповнюється `millis()`, одна фаза блимання стає ~0,8 с. Це допустимо.
 
@@ -268,8 +268,8 @@ test_interval:           TEST_ASSERT_FALSE(intervalElapsed(599999, 0, 600000));
                          TEST_ASSERT_TRUE (intervalElapsed(600000, 0, 600000));
 test_interval_overflow:  TEST_ASSERT_TRUE (intervalElapsed(99999, 0xFFFFFFFFUL - 500000, 600000));  // різниця 600000
                          TEST_ASSERT_FALSE(intervalElapsed(99998, 0xFFFFFFFFUL - 500000, 600000));  // 599999   — фокус рев'ю №4
-test_led_mode:           Packs→Off, Total→Off, Dht→Steady, None→Blink
-test_led_level:          Off: false при 0 і 1200; Steady: true при 0 і 700;
+test_led_mode:           Packs→Off, Total→Off, Dht→On, None→Blink
+test_led_level:          Off: false при 0 і 1200; On: true при 0 і 700;
                          Blink: 0→true, 499→true, 500→false, 999→false, 1000→true
 ```
 
@@ -308,17 +308,16 @@ lib_deps =
   1. `digitalWrite(RELAY_PIN, RELAY_OFF_LEVEL)` — першою дією, і лише потім `pinMode(OUTPUT)`.
   2. LED: `pinMode(OUTPUT)` і LOW.
   3. `Serial.begin(SERIAL_BAUD)`.
-  4. Рядок самоперевірки: `Serial.print(F("selftest raw950="))`, потім `Serial.println(inverterRawToC(950), 1)`. Має бути `-5.0` (фокус рев'ю №1).
-  5. `rs485.begin(MODBUS_BAUD)`, `node.begin(MODBUS_SLAVE_ID, rs485)`, `dht.begin()`.
-  6. `runCycle()`.
-- **`bool readRegLogged(uint16_t reg, uint16_t &raw)`.** Викликає `node.readHoldingRegisters(reg, 1)`. Якщо результат `ku8MBSuccess`, бере `raw = node.getResponseBuffer(0)`. Пише в лог регістр, код результату, а при успіху ще raw і `inverterRawToC(raw)`. Виняток — регістр `cfg::REG_PACK_COUNT`: для нього пише `N=raw`, без °C. Повертає успіх. Рядки логу — через `F("...")`.
+  4. `rs485.begin(MODBUS_BAUD)`, `node.begin(MODBUS_SLAVE_ID, rs485)`, `dht.begin()`.
+  5. `runCycle()`.
+- **`bool readRegLogged(uint16_t reg, uint16_t &raw)`.** Викликає `node.readHoldingRegisters(reg, 1)`. Якщо результат `ku8MBSuccess`, бере `raw = node.getResponseBuffer(0)`. Пише в лог регістр, код результату, а при успіху ще raw і `inverterTempRawToC(raw)`. Виняток — регістр `cfg::REG_PACK_COUNT`: для нього пише `N=raw`, без °C. Повертає успіх. Рядки логу — через `F("...")`.
 - **`float readDhtLogged()`.** Викликає `dht.readTemperature(false, true)` і пише значення в лог.
 - **`void waitMs(uint32_t ms)`.** Викликає `delay(ms)`.
 - **`runCycle()`** у такому порядку:
   1. `cycleStartMs = millis()`.
   2. `digitalWrite(LED_PIN, LOW)`.
   3. `r = runReadCycle(readRegLogged, readDhtLogged, waitMs)`.
-  4. `heaterOn = decideHeater(heaterOn, r.source != TempSource::None, r.tempC)`.
+  4. `heaterOn = decideHeaterOn(heaterOn, r.source != TempSource::None, r.tempC)`.
   5. Записати рівень реле.
   6. `ledMode = ledModeFor(r.source)`.
   7. Лог: джерело, температура (або «FAULT»), стан обігрівача.
@@ -334,7 +333,7 @@ lib_deps =
 На час перевірки пп. 3–7 тимчасово поставити `READ_INTERVAL_MS = 30000UL` і не комітити це. Так переходи видно без reset.
 
 Прошити (`pio run -e pro16MHzatmega328 -t upload`) і відкрити лог (`pio device monitor -b 9600`).
-1. **Старт.** У лозі є `selftest raw950=-5.0`. Кілька разів натиснути reset при кімнатній температурі: реле не має клацати (фокус рев'ю №5). Умова — на IN реле стоїть 10 кОм на GND, якщо на модулі його немає. Короткі спалахи D13 на старті — це завантажувач.
+1. **Старт.** Кілька разів натиснути reset при кімнатній температурі: реле не має клацати (фокус рев'ю №5). Умова — на IN реле стоїть 10 кОм на GND, якщо на модулі його немає. Короткі спалахи D13 на старті — це завантажувач.
 2. **Інвертор.** У лозі N = 3, а температура кожного з трьох акумуляторів збігається з даними BMS на екрані інвертора в межах ±1 °C. Джерело — акумулятори, D13 темний. Якщо регістри не підтримуються, повертаємося до дизайну. Якщо відповіді немає, діяти за спекою: спершу адреса, потім D8/D9 (резистор 1 кОм на D9), потім A/B.
 3. **Резерв.** Від'єднати A/B без reset. На наступному циклі в лозі тайм-аути N і 586, потім DHT11. D13 світиться постійно.
 4. **Гістерезис, увімкнення.** У режимі резерву охолодити DHT11 (лід у пакеті) до ≤ +5 °C: обігрівач вмикається. Лід не прибирати, одразу переходити до п. 5, поки реле увімкнене.

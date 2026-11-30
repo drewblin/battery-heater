@@ -2,7 +2,11 @@
 #include <stdint.h>
 #include "ReadCycle.h"
 
-enum class LedMode : uint8_t { Off, Steady, Blink };
+enum class LedMode : uint8_t {
+    Off,
+    On,
+    Blink
+};
 
 // Overflow-safe: unsigned subtraction handles millis() wrap-around.
 bool intervalElapsed(uint32_t nowMs, uint32_t startMs, uint32_t intervalMs);

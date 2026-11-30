@@ -5,7 +5,7 @@ namespace cfg {
 
 // Піни
 constexpr uint8_t DHT_PIN = 2;
-constexpr uint8_t RELAY_PIN = 4;  // D4 = also ModbusMaster debug pin A (__MODBUSMASTER_DEBUG_PIN_A__): keep library debug disabled
+constexpr uint8_t RELAY_PIN = 7;
 constexpr uint8_t LED_PIN = 13;  // LED_BUILTIN
 constexpr uint8_t MODBUS_RX_PIN = 8;
 constexpr uint8_t MODBUS_TX_PIN = 9;
@@ -19,9 +19,10 @@ constexpr float HEAT_ON_AT_OR_BELOW_C = 5.0f;
 constexpr float HEAT_OFF_AT_OR_ABOVE_C = 8.0f;
 constexpr float DHT_MAX_PLAUSIBLE_C = 50.0f;
 
-// Межі правдоподібного raw від інвертора
-constexpr uint16_t INV_RAW_MIN = 600;
-constexpr uint16_t INV_RAW_MAX = 1800;
+// Межі правдоподібного raw температури від інвертора
+// raw температури інвертора = t·10 + 1000, тому 600…1800 ↔ −40…+80 °C.
+constexpr uint16_t INV_TEMP_RAW_MIN = 600;
+constexpr uint16_t INV_TEMP_RAW_MAX = 1800;
 
 // Modbus
 constexpr uint32_t MODBUS_BAUD = 9600UL;

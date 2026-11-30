@@ -8,16 +8,21 @@ bool intervalElapsed(uint32_t nowMs, uint32_t startMs, uint32_t intervalMs) {
 LedMode ledModeFor(TempSource s) {
     switch (s) {
         case TempSource::Packs:
-        case TempSource::Total: return LedMode::Off;
-        case TempSource::Dht: return LedMode::Steady;
-        default: return LedMode::Blink;
+        case TempSource::Total:
+            return LedMode::Off;
+        case TempSource::Dht:
+            return LedMode::On;
+        default:
+            return LedMode::Blink;
     }
 }
 
 bool ledShouldBeOn(LedMode m, uint32_t nowMs) {
     switch (m) {
-        case LedMode::Off: return false;
-        case LedMode::Steady: return true;
+        case LedMode::Off:
+            return false;
+        case LedMode::On:
+            return true;
         default:
             // When millis() wraps (2^32 is not a multiple of 500), one blink
             // phase lasts ~0.8 s. This is acceptable.

@@ -20,7 +20,9 @@ uint32_t cycleStartMs = 0;
 bool readRegLogged(uint16_t reg, uint16_t &raw) {
     uint8_t result = node.readHoldingRegisters(reg, 1);
     bool ok = (result == node.ku8MBSuccess);
-    if (ok) raw = node.getResponseBuffer(0);
+    if (ok) {
+        raw = node.getResponseBuffer(0);
+    }
 
     Serial.print(F("reg "));
     Serial.print(reg);
@@ -30,13 +32,17 @@ bool readRegLogged(uint16_t reg, uint16_t &raw) {
         if (reg == cfg::REG_PACK_COUNT) {
             Serial.print(F(" N="));
             Serial.print(raw);
-            if (!packCountValid(raw)) Serial.print(F(" INVALID"));
+            if (!packCountValid(raw)) {
+                Serial.print(F(" INVALID"));
+            }
         } else {
             Serial.print(F(" raw="));
             Serial.print(raw);
             Serial.print(F(" t="));
-            Serial.print(inverterRawToC(raw), 1);
-            if (!inverterRawPlausible(raw)) Serial.print(F(" IMPLAUSIBLE"));
+            Serial.print(inverterTempRawToC(raw), 1);
+            if (!inverterTempRawPlausible(raw)) {
+                Serial.print(F(" IMPLAUSIBLE"));
+            }
         }
     }
     Serial.println();
@@ -47,12 +53,16 @@ float readDhtLogged() {
     float t = dht.readTemperature(false, true);
     Serial.print(F("dht t="));
     Serial.print(t, 1);
-    if (!dhtPlausible(t)) Serial.print(F(" IMPLAUSIBLE"));
+    if (!dhtPlausible(t)) {
+        Serial.print(F(" IMPLAUSIBLE"));
+    }
     Serial.println();
     return t;
 }
 
-void waitMs(uint32_t ms) { delay(ms); }
+void waitMs(uint32_t ms) {
+    delay(ms);
+}
 
 void runCycle() {
     cycleStartMs = millis();
@@ -60,17 +70,25 @@ void runCycle() {
 
     CycleResult r = runReadCycle(readRegLogged, readDhtLogged, waitMs);
 
-    heaterOn = decideHeater(heaterOn, r.source != TempSource::None, r.tempC);
+    heaterOn = decideHeaterOn(heaterOn, r.source != TempSource::None, r.tempC);
     digitalWrite(cfg::RELAY_PIN,
                  heaterOn ? cfg::RELAY_ON_LEVEL : cfg::RELAY_OFF_LEVEL);
     ledMode = ledModeFor(r.source);
 
     Serial.print(F("decision source="));
     switch (r.source) {
-        case TempSource::Packs: Serial.print(F("packs")); break;
-        case TempSource::Total: Serial.print(F("total")); break;
-        case TempSource::Dht:   Serial.print(F("dht"));   break;
-        case TempSource::None:  Serial.print(F("none"));  break;
+        case TempSource::Packs:
+            Serial.print(F("packs"));
+            break;
+        case TempSource::Total:
+            Serial.print(F("total"));
+            break;
+        case TempSource::Dht:
+            Serial.print(F("dht"));
+            break;
+        case TempSource::None:
+            Serial.print(F("none"));
+            break;
     }
     Serial.print(F(" t="));
     if (r.source == TempSource::None) {
@@ -91,8 +109,6 @@ void setup() {
     digitalWrite(cfg::LED_PIN, LOW);
 
     Serial.begin(cfg::SERIAL_BAUD);
-    Serial.print(F("selftest raw950="));
-    Serial.println(inverterRawToC(950), 1);
 
     rs485.begin(cfg::MODBUS_BAUD);
     node.begin(cfg::MODBUS_SLAVE_ID, rs485);
