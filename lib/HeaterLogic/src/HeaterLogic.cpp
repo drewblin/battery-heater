@@ -6,7 +6,7 @@
 #include "Config.h"
 
 bool decideHeater(bool currentlyOn, bool readingValid, float tempC) {
-    if (!readingValid) return false;
+    if (!readingValid || isnan(tempC)) return false;
     if (tempC <= cfg::HEAT_ON_AT_OR_BELOW_C) return true;
     if (tempC >= cfg::HEAT_OFF_AT_OR_ABOVE_C) return false;
     return currentlyOn;

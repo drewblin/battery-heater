@@ -23,6 +23,10 @@ void test_invalid_turns_off() {
     TEST_ASSERT_FALSE(decideHeater(true, false, 0.0f));
     TEST_ASSERT_FALSE(decideHeater(false, false, -10.0f));
 }
+void test_nan_turns_off() {
+    TEST_ASSERT_FALSE(decideHeater(true, true, NAN));
+    TEST_ASSERT_FALSE(decideHeater(false, true, NAN));
+}
 void test_recovery_in_band_stays_off() { TEST_ASSERT_FALSE(decideHeater(false, true, 6.5f)); }
 void test_dht_plausible() {
     TEST_ASSERT_FALSE(dhtPlausible(NAN));
@@ -40,6 +44,7 @@ int main() {
     RUN_TEST(test_band_keeps_state);
     RUN_TEST(test_negative_turns_on);
     RUN_TEST(test_invalid_turns_off);
+    RUN_TEST(test_nan_turns_off);
     RUN_TEST(test_recovery_in_band_stays_off);
     RUN_TEST(test_dht_plausible);
     return UNITY_END();

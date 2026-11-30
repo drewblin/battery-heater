@@ -5,7 +5,7 @@ namespace cfg {
 
 // Піни
 constexpr uint8_t DHT_PIN = 2;
-constexpr uint8_t RELAY_PIN = 4;
+constexpr uint8_t RELAY_PIN = 4;  // D4 = also ModbusMaster debug pin A (__MODBUSMASTER_DEBUG_PIN_A__): keep library debug disabled
 constexpr uint8_t LED_PIN = 13;  // LED_BUILTIN
 constexpr uint8_t MODBUS_RX_PIN = 8;
 constexpr uint8_t MODBUS_TX_PIN = 9;

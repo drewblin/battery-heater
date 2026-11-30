@@ -120,6 +120,37 @@ void test_pack_raw0_excluded() {
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(20.0f, r.tempC);
     TEST_ASSERT_EQUAL_INT(0, readsOf(586));
+    TEST_ASSERT_EQUAL_INT(3, readsOf(10044));
+    TEST_ASSERT_EQUAL_INT(0, dhtCalls);
+}
+
+void test_pack_implausible_then_ok() {
+    addReply(10002, true, 1);
+    addReply(10044, true, 0);
+    addReply(10044, true, 1040);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
+    TEST_ASSERT_EQUAL_FLOAT(4.0f, r.tempC);
+    TEST_ASSERT_EQUAL_INT(2, readsOf(10044));
+    assertWaits({100, 1000});
+}
+
+void test_packs_partial() {
+    addReply(10002, true, 3);
+    addReply(10044, true, 1100);
+    addReply(10120, true, 1070);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
+    TEST_ASSERT_EQUAL_FLOAT(7.0f, r.tempC);
+}
+
+void test_packs_negative_min() {
+    addReply(10002, true, 2);
+    addReply(10044, true, 950);
+    addReply(10082, true, 1020);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
+    TEST_ASSERT_EQUAL_FLOAT(-5.0f, r.tempC);
 }
 
 void test_count_retry_then_ok() {
@@ -210,6 +241,9 @@ int main(int, char**) {
     RUN_TEST(test_packs_min);
     RUN_TEST(test_pack_retry);
     RUN_TEST(test_pack_raw0_excluded);
+    RUN_TEST(test_pack_implausible_then_ok);
+    RUN_TEST(test_packs_partial);
+    RUN_TEST(test_packs_negative_min);
     RUN_TEST(test_count_retry_then_ok);
     RUN_TEST(test_packs_none_to_total);
     RUN_TEST(test_packs_none_total_bad_to_dht);

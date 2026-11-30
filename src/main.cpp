@@ -30,11 +30,13 @@ bool readRegLogged(uint16_t reg, uint16_t &raw) {
         if (reg == cfg::REG_PACK_COUNT) {
             Serial.print(F(" N="));
             Serial.print(raw);
+            if (!packCountValid(raw)) Serial.print(F(" INVALID"));
         } else {
             Serial.print(F(" raw="));
             Serial.print(raw);
             Serial.print(F(" t="));
             Serial.print(inverterRawToC(raw), 1);
+            if (!inverterRawPlausible(raw)) Serial.print(F(" IMPLAUSIBLE"));
         }
     }
     Serial.println();
@@ -44,7 +46,9 @@ bool readRegLogged(uint16_t reg, uint16_t &raw) {
 float readDhtLogged() {
     float t = dht.readTemperature(false, true);
     Serial.print(F("dht t="));
-    Serial.println(t, 1);
+    Serial.print(t, 1);
+    if (!dhtPlausible(t)) Serial.print(F(" IMPLAUSIBLE"));
+    Serial.println();
     return t;
 }
 
