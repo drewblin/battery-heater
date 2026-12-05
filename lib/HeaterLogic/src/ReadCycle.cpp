@@ -37,10 +37,12 @@ bool readDhtWithRetries(ReadDhtFn read, WaitFn wait, float &outC) {
     return false;
 }
 
-CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait) {
+CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait,
+                         bool readPacks) {
     uint16_t count = 0;
 
-    if (readRegisterWithRetries(readReg, wait, cfg::REG_PACK_COUNT, false, count) &&
+    if (readPacks &&
+        readRegisterWithRetries(readReg, wait, cfg::REG_PACK_COUNT, false, count) &&
         packCountValid(count)) {
         bool any = false;
         float minC = 0.0f;

@@ -123,7 +123,7 @@ void test_packs_min() {
     addReply(10082, true, 1010);
     addReply(10120, true, 1050);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(1.0f, r.tempC);
@@ -137,7 +137,7 @@ void test_pack_retry() {
     addReply(10044, false, 0, 2);
     addReply(10044, true, 1040);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(4.0f, r.tempC);
@@ -150,7 +150,7 @@ void test_pack_raw0_excluded() {
     addReply(10044, true, 0, 3);
     addReply(10082, true, 1200);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(20.0f, r.tempC);
@@ -164,7 +164,7 @@ void test_pack_implausible_then_ok() {
     addReply(10044, true, 0);
     addReply(10044, true, 1040);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(4.0f, r.tempC);
@@ -177,7 +177,7 @@ void test_packs_partial() {
     addReply(10044, true, 1100);
     addReply(10120, true, 1070);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(7.0f, r.tempC);
@@ -188,7 +188,7 @@ void test_packs_negative_min() {
     addReply(10044, true, 950);
     addReply(10082, true, 1020);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(-5.0f, r.tempC);
@@ -199,7 +199,7 @@ void test_count_retry_then_ok() {
     addReply(10002, true, 1);
     addReply(10044, true, 1040);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Packs, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(4.0f, r.tempC);
@@ -211,7 +211,7 @@ void test_packs_none_to_total() {
     addReply(10002, true, 2);
     addReply(586, true, 1060);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Total, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(6.0f, r.tempC);
@@ -223,7 +223,7 @@ void test_packs_none_total_bad_to_dht() {
     addReply(10002, true, 1);
     addDht(6.0f);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Dht, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(6.0f, r.tempC);
@@ -233,7 +233,7 @@ void test_packs_none_total_bad_to_dht() {
 void test_count_fail_to_total() {
     addReply(586, true, 1040);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Total, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(4.0f, r.tempC);
@@ -246,7 +246,7 @@ void test_count_zero_no_retry() {
     addReply(10002, true, 0);
     addReply(586, true, 1100);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Total, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(10.0f, r.tempC);
@@ -257,7 +257,7 @@ static void checkGarbageCount(uint16_t n) {
     addReply(10002, true, n);
     addReply(586, true, 1000);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Total, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(0.0f, r.tempC);
@@ -279,7 +279,7 @@ void test_total_bad_to_dht() {
     addDht(NAN);
     addDht(3.0f);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::Dht, (int)r.source);
     TEST_ASSERT_EQUAL_FLOAT(3.0f, r.tempC);
@@ -291,12 +291,55 @@ void test_all_fail() {
     addDht(NAN);
     addDht(NAN);
 
-    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait);
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, true);
 
     TEST_ASSERT_EQUAL((int)TempSource::None, (int)r.source);
     TEST_ASSERT_TRUE(isnan(r.tempC));
     TEST_ASSERT_EQUAL_INT(3, dhtCalls);
     assertWaits({1000, 1000, 100, 1000, 1000, 2000, 2000});
+}
+
+void test_packs_disabled_total() {
+    addReply(10002, true, 3);
+    addReply(10044, true, 1030);
+    addReply(586, true, 1120);
+
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, false);
+
+    TEST_ASSERT_EQUAL((int)TempSource::Total, (int)r.source);
+    TEST_ASSERT_EQUAL_FLOAT(12.0f, r.tempC);
+    TEST_ASSERT_EQUAL_INT(0, readsOf(10002));
+    TEST_ASSERT_EQUAL_INT(0, readsOf(10044));
+    TEST_ASSERT_EQUAL_INT(1, regLogSize);  // лише 586
+    TEST_ASSERT_EQUAL_INT(0, dhtCalls);
+    assertWaits({100});
+}
+
+void test_packs_disabled_total_bad_to_dht() {
+    addDht(6.0f);
+
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, false);
+
+    TEST_ASSERT_EQUAL((int)TempSource::Dht, (int)r.source);
+    TEST_ASSERT_EQUAL_FLOAT(6.0f, r.tempC);
+    TEST_ASSERT_EQUAL_INT(0, readsOf(10002));
+    TEST_ASSERT_EQUAL_INT(3, readsOf(586));
+    assertWaits({100, 1000, 1000});
+}
+
+void test_packs_disabled_all_fail() {
+    addDht(NAN);
+    addDht(NAN);
+    addDht(NAN);
+
+    CycleResult r = runReadCycle(fakeRead, fakeDht, fakeWait, false);
+
+    TEST_ASSERT_EQUAL((int)TempSource::None, (int)r.source);
+    TEST_ASSERT_TRUE(isnan(r.tempC));
+    TEST_ASSERT_EQUAL_INT(0, readsOf(10002));
+    TEST_ASSERT_EQUAL_INT(3, readsOf(586));
+    TEST_ASSERT_EQUAL_INT(3, dhtCalls);
+    assertWaits({100, 1000, 1000, 2000, 2000});
 }
 
 int main(int, char**) {
@@ -316,5 +359,8 @@ int main(int, char**) {
     RUN_TEST(test_count_garbage_21);
     RUN_TEST(test_total_bad_to_dht);
     RUN_TEST(test_all_fail);
+    RUN_TEST(test_packs_disabled_total);
+    RUN_TEST(test_packs_disabled_total_bad_to_dht);
+    RUN_TEST(test_packs_disabled_all_fail);
     return UNITY_END();
 }

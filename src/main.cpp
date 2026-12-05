@@ -75,7 +75,8 @@ void runCycle() {
     cycleStartMs = millis();
     digitalWrite(cfg::LED_PIN, LOW);
 
-    CycleResult r = runReadCycle(readRegLogged, readDhtLogged, waitMs);
+    CycleResult r = runReadCycle(readRegLogged, readDhtLogged, waitMs,
+                                 cfg::READ_PACKS);
 
     heaterOn = decideHeaterOn(heaterOn, r.source != TempSource::None, r.tempC);
     digitalWrite(cfg::RELAY_PIN,

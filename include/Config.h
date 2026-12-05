@@ -28,6 +28,12 @@ constexpr uint16_t INV_TEMP_RAW_MAX = 1800;
 constexpr uint32_t MODBUS_BAUD = 9600UL;
 constexpr uint8_t MODBUS_SLAVE_ID = 1;
 
+// Чи опитувати окремі акумулятори (регістри 10002, 10044+).
+// SUN-20K-SG05LP3 з прошивкою HMI 1001-C05C / MAIN 2107-1175-1809 через порт
+// Modbus не відповідає на 10002, а за звітом для тієї ж прошивки — і на 10044+.
+// Тому вимкнено: одразу читається 586.
+constexpr bool READ_PACKS = false;
+
 // Регістри
 constexpr uint16_t REG_PACK_COUNT = 10002;
 constexpr uint16_t REG_PACK_MIN_CELL_BASE = 10044;

@@ -26,4 +26,6 @@ bool readRegisterWithRetries(ReadRegFn read, WaitFn wait, uint16_t reg,
 bool readDhtWithRetries(ReadDhtFn read, WaitFn wait, float &outC);
 
 // Повний ланцюжок: акумулятори -> регістр 586 -> DHT11 -> аварія.
-CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait);
+// readPacks == false — акумулятори пропускаються, ланцюжок починається з 586.
+CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait,
+                         bool readPacks);
