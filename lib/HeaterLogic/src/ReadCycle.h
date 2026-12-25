@@ -19,13 +19,12 @@ struct CycleResult {
 
 // До READ_ATTEMPTS спроб, між невдалими — wait(MODBUS_RETRY_PAUSE_MS).
 // Успіх: read() == true і (!requireTempPlausible || inverterTempRawPlausible(raw)).
-bool readRegisterWithRetries(ReadRegFn read, WaitFn wait, uint16_t reg,
-                             bool requireTempPlausible, uint16_t &raw);
+bool readRegisterWithRetries(ReadRegFn read, WaitFn wait, uint16_t reg, bool requireTempPlausible,
+                             uint16_t &raw);
 
 // До READ_ATTEMPTS спроб, між невдалими — wait(DHT_RETRY_PAUSE_MS); успіх — dhtPlausible.
 bool readDhtWithRetries(ReadDhtFn read, WaitFn wait, float &outC);
 
 // Повний ланцюжок: акумулятори -> регістр 586 -> DHT11 -> аварія.
 // readPacks == false — акумулятори пропускаються, ланцюжок починається з 586.
-CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait,
-                         bool readPacks);
+CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait, bool readPacks);

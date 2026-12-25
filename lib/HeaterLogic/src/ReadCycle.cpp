@@ -4,8 +4,8 @@
 #include "HeaterLogic.h"
 #include "InverterLogic.h"
 
-bool readRegisterWithRetries(ReadRegFn read, WaitFn wait, uint16_t reg,
-                             bool requireTempPlausible, uint16_t &raw) {
+bool readRegisterWithRetries(ReadRegFn read, WaitFn wait, uint16_t reg, bool requireTempPlausible,
+                             uint16_t &raw) {
     for (uint8_t attempt = 0; attempt < cfg::READ_ATTEMPTS; attempt++) {
         if (attempt > 0) {
             wait(cfg::MODBUS_RETRY_PAUSE_MS);
@@ -37,12 +37,10 @@ bool readDhtWithRetries(ReadDhtFn read, WaitFn wait, float &outC) {
     return false;
 }
 
-CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait,
-                         bool readPacks) {
+CycleResult runReadCycle(ReadRegFn readReg, ReadDhtFn readDht, WaitFn wait, bool readPacks) {
     uint16_t count = 0;
 
-    if (readPacks &&
-        readRegisterWithRetries(readReg, wait, cfg::REG_PACK_COUNT, false, count) &&
+    if (readPacks && readRegisterWithRetries(readReg, wait, cfg::REG_PACK_COUNT, false, count) &&
         packCountValid(count)) {
         bool any = false;
         float minC = 0.0f;

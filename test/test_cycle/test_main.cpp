@@ -342,7 +342,7 @@ void test_packs_disabled_all_fail() {
     assertWaits({100, 1000, 1000, 2000, 2000});
 }
 
-int main(int, char**) {
+int main(int, char **) {
     UNITY_BEGIN();
     RUN_TEST(test_packs_min);
     RUN_TEST(test_pack_retry);

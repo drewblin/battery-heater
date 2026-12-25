@@ -75,12 +75,10 @@ void runCycle() {
     cycleStartMs = millis();
     digitalWrite(cfg::LED_PIN, LOW);
 
-    CycleResult r = runReadCycle(readRegLogged, readDhtLogged, waitMs,
-                                 cfg::READ_PACKS);
+    CycleResult r = runReadCycle(readRegLogged, readDhtLogged, waitMs, cfg::READ_PACKS);
 
     heaterOn = decideHeaterOn(heaterOn, r.source != TempSource::None, r.tempC);
-    digitalWrite(cfg::RELAY_PIN,
-                 heaterOn ? cfg::RELAY_ON_LEVEL : cfg::RELAY_OFF_LEVEL);
+    digitalWrite(cfg::RELAY_PIN, heaterOn ? cfg::RELAY_ON_LEVEL : cfg::RELAY_OFF_LEVEL);
     ledMode = ledModeFor(r.source);
 
     Serial.print(F("decision source="));
@@ -134,6 +132,5 @@ void loop() {
         runCycle();
     }
 
-    digitalWrite(cfg::LED_PIN,
-                 ledShouldBeOn(ledMode, millis()) ? HIGH : LOW);
+    digitalWrite(cfg::LED_PIN, ledShouldBeOn(ledMode, millis()) ? HIGH : LOW);
 }

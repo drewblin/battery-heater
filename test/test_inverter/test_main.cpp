@@ -40,7 +40,7 @@ void test_pack_reg() {
     TEST_ASSERT_EQUAL_UINT16(10766, packMinCellRegister(20));
 }
 
-int main(int, char**) {
+int main(int, char **) {
     UNITY_BEGIN();
     RUN_TEST(test_raw_to_c);
     RUN_TEST(test_plausible);
